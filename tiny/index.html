@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The price of a turn</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f7f2e7;color:#253d43;font:18px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:30px 20px 70px}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.05;letter-spacing:-.05em;margin-bottom:20px}h2{margin-top:40px}p{max-width:740px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}article{border-top:2px solid;padding-top:12px}h3{font-size:1rem}svg{display:block;width:100%;max-width:480px}summary{cursor:pointer;font-weight:700;padding:15px 0}summary:focus-visible{outline:3px solid #ad3c22}code{font-size:.9em}a{color:inherit}.chosen{border-color:#ad3c22}.score{min-height:1.6em;font-weight:650;color:#ad3c22;font-size:.9rem}fieldset{border:1px solid #a5aba3;padding:16px;max-width:650px}fieldset label{display:inline-block;margin:8px 20px 8px 0}input[type=range]{display:block;width:min(100%,450px);margin:18px 0;accent-color:#ad3c22}select{font:inherit;padding:6px}#result{font-weight:650}input:focus-visible,select:focus-visible{outline:3px solid #ad3c22;outline-offset:4px}[hidden]{display:none!important}
+.map-scroll{max-width:100%;overflow-x:auto}table{border-collapse:collapse;font-size:1rem}caption{text-align:left;font-weight:600}th,td{padding:.2em .2em;text-align:center;border:1px solid #778881}
+.worksheet{display:none}
+@media print{
+  @page{margin:15mm}
+  body{background:white;color:black;font:12pt/1.4 sans-serif}
+  main{max-width:none;padding:0}h1{font-size:28pt;margin:0 0 6mm}
+  main>details,main>p:last-child{display:none}
+  .worksheet{display:block}.worksheet figure{margin:4mm 0;display:grid;grid-template-columns:50mm 1fr;column-gap:8mm;align-items:end;break-inside:avoid}
+  .worksheet svg{grid-column:1;grid-row:1/3;width:100%;height:49mm}
+  .worksheet figcaption,.worksheet figure p{grid-column:2}.worksheet figcaption{font-weight:bold}.worksheet figure p{align-self:start}
+  #street-map{position:absolute;width:0;height:0}
+  #street-cells rect[fill="#f7f2e7"]{fill:white}
+  #street-cells rect[fill="#e1dfd3"]{fill:white;stroke:#888}
+}
+</style><main><h1>The price of a turn</h1>
+<p>Go from S to E through the pale squares. Move up, down, left or right, never diagonally. Each move costs one step. Changing direction costs one turn; the first move is free of turns.</p>
+<p>Find the shortest route. Then find the route with the fewest turns. Can you find a useful compromise? Two routes count as equivalent here if their step and turn totals match.</p>
+<svg id="street-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 204" role="img" aria-label="Street grid">
+<title>Street grid</title>
+<g id="street-cells">
+<rect width="176" height="204" fill="#f7f2e7"/>
+<rect x="19" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="103" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="103" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="131" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<circle cx="32.0" cy="32.0" r="11" fill="#253d43"/><text x="32.0" y="36.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">S</text>
+<circle cx="144.0" cy="116.0" r="11" fill="#253d43"/><text x="144.0" y="120.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">E</text>
+</g>
+</svg>
+<section class="worksheet"><figure><figcaption>Fewest steps</figcaption><svg viewBox="0 0 176 204"><use href="#street-cells"/></svg><p>Steps ______ &nbsp; Turns ______</p></figure><figure><figcaption>Fewest turns</figcaption><svg viewBox="0 0 176 204"><use href="#street-cells"/></svg><p>Steps ______ &nbsp; Turns ______</p></figure><figure><figcaption>Shortest with at most 4 turns</figcaption><svg viewBox="0 0 176 204"><use href="#street-cells"/></svg><p>Steps ______ &nbsp; Turns ______</p></figure><p>Score = steps + (price × turns). Can a nonnegative price make your third route cheapest, even in a tie? Compare it with each of your other routes.</p></section>
+<details><summary>Read the map as a table</summary><div class="map-scroll"><table><caption>Street grid by row and column</caption><thead><tr><td></td><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead><tbody><tr><th scope="row">0</th><td>Start</td><td>Open</td><td>Open</td><td>Wall</td><td>Wall</td></tr><tr><th scope="row">1</th><td>Open</td><td>Wall</td><td>Open</td><td>Open</td><td>Wall</td></tr><tr><th scope="row">2</th><td>Open</td><td>Wall</td><td>Wall</td><td>Open</td><td>Open</td></tr><tr><th scope="row">3</th><td>Open</td><td>Open</td><td>Open</td><td>Wall</td><td>End</td></tr><tr><th scope="row">4</th><td>Open</td><td>Wall</td><td>Open</td><td>Open</td><td>Open</td></tr><tr><th scope="row">5</th><td>Open</td><td>Open</td><td>Open</td><td>Open</td><td>Open</td></tr></tbody></table></div></details>
+<details><summary>Reveal all efficient trade-offs</summary>
+<p>A route is <em>efficient</em> if no other route is at least as good on both counts and strictly better on one. These are all efficient cost pairs, with one example path each.</p>
+<section id="controls" hidden aria-label="Compare route choices">
+<fieldset><legend>How do you choose?</legend><label><input type="radio" name="mode" value="price" checked> Price each turn</label><label><input type="radio" name="mode" value="budget"> Limit the number of turns</label></fieldset>
+<div id="price-control"><label for="price">Price per turn: <output id="price-value" for="price">0.00</output> extra steps</label><input id="price" type="range" min="0" max="3" step="1" value="0"><p>Each stop is a sample price. Some stops land exactly where routes tie.</p></div>
+<div id="budget-control" hidden><label for="budget">Allow at most</label> <select id="budget"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select> turns</div>
+<p id="result" role="status" aria-live="polite"></p></section>
+<div class="grid"><article><p class="score"></p><h3>Route 1: 7 steps · 5 turns</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 204" role="img" aria-label="7 steps, 5 turns. From S: right 2, down 1, right 1, down 1, right 1, down 1.">
+<title>7 steps, 5 turns. From S: right 2, down 1, right 1, down 1, right 1, down 1.</title>
+<rect width="176" height="204" fill="#f7f2e7"/>
+<rect x="19" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="103" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="103" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="131" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<polyline points="32.0,32.0 60.0,32.0 88.0,32.0 88.0,60.0 116.0,60.0 116.0,88.0 144.0,88.0 144.0,116.0" fill="none" stroke="#ad3c22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32.0" cy="32.0" r="11" fill="#253d43"/><text x="32.0" y="36.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">S</text>
+<circle cx="144.0" cy="116.0" r="11" fill="#253d43"/><text x="144.0" y="120.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">E</text>
+</svg><p>Optimal for turn prices 0 to 4/3 (endpoints included).</p></article><article><p class="score"></p><h3>Route 2: 9 steps · 4 turns</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 204" role="img" aria-label="9 steps, 4 turns. From S: down 3, right 2, down 1, right 2, up 1.">
+<title>9 steps, 4 turns. From S: down 3, right 2, down 1, right 2, up 1.</title>
+<rect width="176" height="204" fill="#f7f2e7"/>
+<rect x="19" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="103" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="103" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="131" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<polyline points="32.0,32.0 32.0,60.0 32.0,88.0 32.0,116.0 60.0,116.0 88.0,116.0 88.0,144.0 116.0,144.0 144.0,144.0 144.0,116.0" fill="none" stroke="#ad3c22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32.0" cy="32.0" r="11" fill="#253d43"/><text x="32.0" y="36.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">S</text>
+<circle cx="144.0" cy="116.0" r="11" fill="#253d43"/><text x="144.0" y="120.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">E</text>
+</svg><p>No price selects this route, even in a tie. To beat or tie route 1 needs a price of at least 2; to beat or tie route 3 needs a price of at most 1. Those requirements conflict.</p></article><article><p class="score"></p><h3>Route 3: 11 steps · 2 turns</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 204" role="img" aria-label="11 steps, 2 turns. From S: down 5, right 4, up 2.">
+<title>11 steps, 2 turns. From S: down 5, right 4, up 2.</title>
+<rect width="176" height="204" fill="#f7f2e7"/>
+<rect x="19" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="19" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="19" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="47" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="47" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="19" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="75" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="103" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="75" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="103" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="131" y="103" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="131" width="26" height="26" rx="3" fill="#253d43"/>
+<rect x="75" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="131" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="19" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="47" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="75" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="103" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<rect x="131" y="159" width="26" height="26" rx="3" fill="#e1dfd3"/>
+<polyline points="32.0,32.0 32.0,60.0 32.0,88.0 32.0,116.0 32.0,144.0 32.0,172.0 60.0,172.0 88.0,172.0 116.0,172.0 144.0,172.0 144.0,144.0 144.0,116.0" fill="none" stroke="#ad3c22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32.0" cy="32.0" r="11" fill="#253d43"/><text x="32.0" y="36.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">S</text>
+<circle cx="144.0" cy="116.0" r="11" fill="#253d43"/><text x="144.0" y="120.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">E</text>
+</svg><p>Optimal for turn prices at least 4/3.</p></article></div>
+<h2>What does a turn cost?</h2><svg id="cost-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-label="Route trade-offs: fewer steps is left, fewer turns is down. The dashed lower envelope connects price-supported routes; it is not an available route."><path d="M50 45 V245 H465" fill="none" stroke="#253d43"/><g fill="#253d43" font-family="sans-serif" font-size="20"><text x="15" y="30">Turns ↓ fewer</text><text x="215" y="285">← fewer steps</text></g><polyline points="75.0,80.0 425.0,220.0" fill="none" stroke="#778881" stroke-width="2" stroke-dasharray="6 5"/><circle cx="75.0" cy="80.0" r="6" fill="#253d43"/><text x="75.0" y="65.0" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#253d43">R1 (7, 5)</text><circle cx="250.0" cy="126.66666666666667" r="6" fill="#ad3c22"/><text x="250.0" y="111.66666666666667" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#ad3c22">R2 (9, 4)</text><circle cx="425.0" cy="220.0" r="6" fill="#253d43"/><text x="425.0" y="205.0" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#253d43">R3 (11, 2)</text></svg>
+<p>A weighted score, <code>steps + price × turns</code>, seems to offer every compromise. But some efficient routes can never win at any nonnegative price, even as a tie. A hard turn budget can select routes that a price cannot. Not every map has such a route; the intervals on the route cards tell you whether yours does.</p><p>The dashed line is not another route. It connects price-supported choices. Mixing routes over many journeys could achieve averages on that line, but an average turn count does not guarantee a turn limit on each journey.</p>
+</details><p><a href="grid.txt">Text grid</a> · <a href="routes.json">Route data</a></p></main><script>const routes = [{"steps": 7, "turns": 5}, {"steps": 9, "turns": 4}, {"steps": 11, "turns": 2}];
+const prices = [[0, 1], [1, 1], [4, 3], [2, 1]];
+const price = document.querySelector('#price');
+const budget = document.querySelector('#budget');
+const result = document.querySelector('#result');
+const cards = [...document.querySelectorAll('article')];
+function fractionLabel(numerator, denominator) {
+  let a = numerator, b = denominator;
+  while (b !== 0) [a, b] = [b, a % b];
+  return denominator === a ? String(numerator / a) : `${numerator / a}/${denominator / a}`;
+}
+
+function update() {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  document.querySelector('#price-control').hidden = mode !== 'price';
+  document.querySelector('#budget-control').hidden = mode !== 'budget';
+  const [num, den] = prices[Number(price.value)];
+  const label = fractionLabel(num, den);
+  document.querySelector('#price-value').textContent = label;
+  price.setAttribute('aria-valuetext', label);
+  const scores = routes.map(r => mode === 'price' ? den * r.steps + num * r.turns : (r.turns <= Number(budget.value) ? r.steps : Infinity));
+  const best = Math.min(...scores);
+  const winners = scores.flatMap((s, i) => s === best ? [i + 1] : []);
+  cards.forEach((card, i) => {
+    const winning = scores[i] === best;
+    card.classList.toggle('chosen', winning);
+    card.querySelector('.score').textContent = (winning ? 'Selected · ' : '') + (Number.isFinite(scores[i]) ? (mode === 'price' ? `Score ${fractionLabel(scores[i], den)}` : `${scores[i]} steps within budget`) : 'Over turn budget');
+  });
+  result.textContent = `Route${winners.length > 1 ? 's' : ''} ${winners.join(' and ')} ${winners.length > 1 ? 'tie' : 'wins'}${mode === 'price' ? ` at turn price ${label}.` : ` with at most ${budget.value} turns.`}`;
+}
+document.querySelectorAll('input, select').forEach(control => control.addEventListener('input', update));
+document.querySelector('#controls').hidden = false;
+update();
+</script></html>
